@@ -1,0 +1,22 @@
+<mjml>
+  <mj-body>
+    <mj-section background-color="#568feb">
+      <mj-column>
+        <mj-table width="100%" cellpadding="5px">
+          <tr>
+            <th style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:15px;padding:10px;color:#FFFFFF;text-align:center;border-bottom:1px solid #FFFFFF;">Cantidad</th>
+            <th style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:15px;padding:10px;color:#FFFFFF;text-align:center;border-bottom:1px solid #FFFFFF;">Producto</th>
+            <th style="font-family:Ubuntu, Helvetica, Arial, sans-serif;font-size:15px;padding:10px;color:#FFFFFF;text-align:center;border-bottom:1px solid #FFFFFF;">Total</th>
+          </tr>
+          {% for item in productos %}
+          <tr>
+            <td style="font-family:Helvetica;font-size:13px;padding:10px;color:#FFFFFF;text-align:center;border-bottom:1px solid #FFFFFF;">{{ item.quantity }}</td>
+            <td style="font-family:Helvetica;font-size:13px;padding:10px;color:#FFFFFF;text-align:center;border-bottom:1px solid #FFFFFF;">{{ item.product.name }}</td>
+            <td style="font-family:Helvetica;font-size:13px;padding:10px;color:#FFFFFF;text-align:center;border-bottom:1px solid #FFFFFF;">${{ item.subtotal|floatformat:2 }}</td>
+          </tr>
+          {% endfor %}
+        </mj-table>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>

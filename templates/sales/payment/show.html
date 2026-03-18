@@ -1,0 +1,114 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Detalle de Pago{% endblock %}
+
+{% block content %}
+<section class="col-span-12">
+    <div class="breadcrumbs text-sm">
+        <ul>
+            <li><a href="{% url 'main_index' %}">Inicio</a></li>
+            <li><a href="#">Ventas</a></li>        
+            <li><a href="{% url 'sales:payment-index' %}">Pagos</a></li>
+            <li>Ver pago</li>
+        </ul>
+    </div>
+</section>
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs p-2">
+    <div class="bg-white overflow-hidden shadow rounded-lg border">
+        <div class="border-t border-gray-200 px-4 py-5 sm:p-0">
+            <dl class="sm:divide-y sm:divide-gray-200">
+
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Factura</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ payment.invoice }}
+                    </dd>
+                </div>
+
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Tipo de Pago</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ payment.get_payment_type_display }}
+                    </dd>
+                </div>
+
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Moneda</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ payment.currency }}
+                    </dd>
+                </div>
+
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Monto</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ payment.amount }}
+                    </dd>
+                </div>
+
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Fecha de Creación</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ payment.created_at|date:"d/m/Y H:i" }}
+                    </dd>
+                </div>
+
+            </dl>
+        </div>
+    </div>
+
+    {% if request.user.user_type == 'ADM' %}
+    <div class="my-4 flex flex-wrap gap-2">
+        <a href="{% url 'sales:payment-edit' payment.pk %}" class="btn btn-primary">
+            <i class='bx bxs-edit'></i>
+        </a>
+        <a href="#" class="btn btn-accent" onclick="confirmDelete('{{ payment.pk }}')">
+            <i class='bx bx-trash text-white'></i>
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="my-4">
+        <a href="{% url 'sales:payment-index' %}" class="btn btn-neutral">Regresar</a>
+    </div>
+</section>
+
+<script>
+    function confirmDelete(paymentId) {
+        Swal.fire({
+            title: "Eliminar pago",
+            text: "No puede deshacer esta acción. ¿Está seguro de eliminar este pago?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            cancelButtonText: "No",
+            confirmButtonText: "Sí",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch("{% url 'sales:payment-delete' 0 %}".replace('0', paymentId), {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(async response => {
+                    if (response.ok) {
+                        Swal.fire("Eliminado", "El pago ha sido eliminado.", "success")
+                            .then(() => location.href = "{% url 'sales:payment-index' %}");
+                    } else {
+                        const errorData = await response.json();
+                        const errorMsg = errorData.detail || errorData.error || "No se pudo eliminar el pago.";
+                        Swal.fire("Error", errorMsg, "error");
+                    }
+                })
+                .catch(error => {
+                    Swal.fire("Error", "Ocurrió un error al intentar eliminar el pago.", "error");
+                });
+            }
+        });
+    }
+</script>
+{% endblock %}

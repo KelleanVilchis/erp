@@ -1,0 +1,64 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Agregar Artículo a Orden{% endblock %}
+
+{% block content %}
+<section class="col-span-12">
+    <div class="breadcrumbs text-sm">
+        <ul>
+            <li><a href="{% url 'main_index' %}">Inicio</a></li>     
+            <li><a href="{% url 'sales:purchaseorder-index' %}">Órdenes de Compra</a></li>
+            <li>Agregar Artículo a Orden #{{ purchase_order.id }}</li>
+        </ul>
+    </div>
+</section>
+
+{% include 'components/message.html' %}
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs p-2">
+    <form method="POST" action="{% url "sales:purchaseorderitem-create" purchase_order.pk %}">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 gap-4">
+            {% for field in form %}
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">{{ field.label }}</legend>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <p class="fieldset-label text-red-500">{{ error }}</p>
+                    {% endfor %}
+                </fieldset>
+            {% endfor %}
+
+            <div class="flex flex-col space-y-2 sm:flex-row sm:space-x-2 sm:space-y-0">
+                <button type="submit" class="btn btn-primary">Agregar</button>
+                <a href="{% url 'sales:purchaseorder-show' purchase_order.id %}" class="btn btn-neutral">Regresar</a>
+            </div>
+        </div>
+    </form>
+</section>
+
+<script>
+    let products = document.getElementById('id_product')
+    let unit_price = document.getElementById('id_unit_price')
+    products.addEventListener('change', () => {
+        let valorSeleccionado = parseInt(products.value); // convertir a número
+        console.log("Producto seleccionado:", valorSeleccionado);
+
+        fetch('{% url "sales:quoteitem-fetchproducts" %}?provider={{ purchase_order.provider.id }}')
+            .then(response => response.json())
+            .then(data => {
+                console.log("Datos recibidos del servidor:", data);
+
+                data.forEach(pp => {
+                    if (valorSeleccionado === pp.id) { // comparación estricta
+                        console.log("Producto encontrado:", pp);
+                        unit_price.value = pp.sale_price;
+                    }
+                }); 
+            })
+            .catch(err => console.error("Error en fetch:", err));
+    });
+
+</script>
+
+{% endblock %}

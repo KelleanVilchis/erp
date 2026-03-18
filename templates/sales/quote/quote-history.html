@@ -1,0 +1,95 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block title %}Historial de Cotizaciones{% endblock %}
+
+{% block content %}
+
+<section class="col-span-12">
+    <div class="breadcrumbs text-sm">
+        <ul>
+            <li><a href="{% url 'main_index' %}">Inicio</a></li>
+            <li><a href="{% url 'sales:quote-index' %}">Cotizaciones</a></li>
+            <li>Historial</li>
+        </ul>
+    </div>
+</section>
+
+{% include 'components/message.html' %}
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs xl:col-span-12">
+    <div class="card-body grow-0">
+        <div class="flex justify-between items-center gap-2">
+            <h2 class="card-title">Historial de Cotizaciones</h2>
+
+            <form method="get" class="flex gap-2">
+                <select name="status" class="select select-sm">
+                    <option value="">Todos</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if request.GET.status == value|stringformat:"s" %}selected{% endif %}>
+                            {{ label }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <button class="btn btn-sm">Filtrar</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="overflow-x-auto">
+        <table class="table-zebra table">
+            <thead>
+                <tr>
+                    <th>Num</th>
+                    <th>Estatus</th>
+                    <th>Contacto</th>
+                    <th>Empresa</th>
+                    <th>Fecha Creación</th>
+                    <th>Fecha Vencimiento</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if quotes %}
+                    {% for quote in quotes %}
+                        <tr>
+                            <td class="py-2 px-4 border-b">{{ quote.quote_number }}</td>
+                            <td class="py-2 px-4 border-b">{{ quote.get_status_display }}</td>
+                            <td class="py-2 px-4 border-b">{{ quote.contact }} - {{ quote.contact.company }}</td>
+                            <td class="py-2 px-4 border-b">{{ quote.organization }}</td>
+                            <td class="py-2 px-4 border-b">{{ quote.created_at|date:"j M Y H:i" }}</td>
+                            <td class="py-2 px-4 border-b">{{ quote.expiration_date|date:"j M Y" }}</td>
+                            <td class="py-2 px-4 border-b text-right">${{ quote.total|floatformat:2|intcomma }}</td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">No hay cotizaciones en el historial.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <div class="card-body">
+            <div class="flex justify-center">
+                <div class="join">
+                    {% if quotes.has_previous %}
+                        <a href="?page=1" class="join-item btn btn-sm">« Primero</a>
+                        <a href="?page={{ quotes.previous_page_number }}" class="join-item btn btn-sm">‹ Anterior</a>
+                    {% endif %}
+
+                    <button class="join-item btn btn-sm btn-disabled">
+                        Página {{ quotes.number }} de {{ quotes.paginator.num_pages }}
+                    </button>
+
+                    {% if quotes.has_next %}
+                        <a href="?page={{ quotes.next_page_number }}" class="join-item btn btn-sm">Siguiente ›</a>
+                        <a href="?page={{ quotes.paginator.num_pages }}" class="join-item btn btn-sm">Último »</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

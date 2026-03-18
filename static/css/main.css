@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+	themes: false;
+}
+
+@plugin "daisyui/theme" {
+	name: "light";
+	default: true;
+	prefersdark: false;
+	color-scheme: "light";
+	--color-base-100: oklch(100% 0 0);
+	--color-base-200: oklch(98% 0.008 258.69);
+	--color-base-300: oklch(99% 0.003 252.86);
+	--color-base-content: oklch(21% 0.006 285.885);
+	--color-primary: oklch(46% 0.228 260.92);
+	--color-primary-content: oklch(93% 0.034 272.788);
+	--color-secondary: oklch(68% 0.163 184.32);
+	--color-secondary-content: oklch(98% 0.014 180.72);
+	--color-accent: oklch(62% 0.267 22.45);
+	--color-accent-content: oklch(94% 0.03 12.58);
+	--color-neutral: oklch(14% 0.052 265.87);
+	--color-neutral-content: oklch(92% 0.004 286.32);
+	--color-info: oklch(83% 0.094 211.43);
+	--color-info-content: oklch(29% 0.066 243.157);
+	--color-success: oklch(82% 0.092 163.21);
+	--color-success-content: oklch(37% 0.077 168.94);
+	--color-warning: oklch(83% 0.092 76.54);
+	--color-warning-content: oklch(41% 0.112 45.904);
+	--color-error: oklch(82% 0.112 24.87);
+	--color-error-content: oklch(27% 0.105 12.094);
+	--radius-selector: 0.5rem;
+	--radius-field: 0.25rem;
+	--radius-box: 0.5rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 1;
+	--noise: 0;
+}
+@plugin "daisyui/theme" {
+	name: "dark";
+	default: false;
+	prefersdark: true;
+	color-scheme: "dark";
+	--color-base-100: oklch(34% 0.048 262.13);
+	--color-base-200: oklch(26% 0.046 262.87);
+	--color-base-300: oklch(14% 0.052 265.87);
+	--color-base-content: oklch(97.807% 0.029 256.847);
+	--color-primary: oklch(46% 0.228 260.92);
+	--color-primary-content: oklch(96% 0.018 272.314);
+	--color-secondary: oklch(68% 0.163 184.32);
+	--color-secondary-content: oklch(94% 0.028 342.258);
+	--color-accent: oklch(62% 0.267 22.45);
+	--color-accent-content: oklch(38% 0.063 188.416);
+	--color-neutral: oklch(43% 0.046 261.32);
+	--color-neutral-content: oklch(92% 0.004 286.32);
+	--color-info: oklch(83% 0.094 211.43);
+	--color-info-content: oklch(29% 0.066 243.157);
+	--color-success: oklch(82% 0.092 163.21);
+	--color-success-content: oklch(37% 0.077 168.94);
+	--color-warning: oklch(83% 0.092 76.54);
+	--color-warning-content: oklch(41% 0.112 45.904);
+	--color-error: oklch(82% 0.112 24.87);
+	--color-error-content: oklch(27% 0.105 12.094);
+	--radius-selector: 0.5rem;
+	--radius-field: 0.25rem;
+	--radius-box: 0.5rem;
+	--size-selector: 0.25rem;
+	--size-field: 0.25rem;
+	--border: 1px;
+	--depth: 1;
+	--noise: 0;
+}
+
+
+/*
+.form-control {
+    @apply w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500;
+ }
+
+ .form-check-input {
+    @apply h-5 w-5 text-blue-600;
+}
+
+.form-select {
+    @apply mt-1 block w-full py-2 px-3 border border-gray-300 bg-white rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm;
+}
+
+.btn {
+    @apply px-2 py-2 rounded-lg focus:outline-none focus:ring-2 text-center;
+}
+
+.btn-sm {
+    @apply px-2 py-1 rounded-lg focus:outline-none focus:ring-2 text-center text-sm;
+}
+
+.btn-primary {
+    @apply bg-blue-500 text-white hover:bg-blue-600 focus:ring-blue-500;
+}
+
+.btn-success {
+    @apply bg-green-500 text-white hover:bg-green-600 focus:ring-green-500;
+}
+
+.btn-danger {
+    @apply bg-red-500 text-white hover:bg-red-600 focus:ring-red-500;
+}
+
+.btn-warning {
+    @apply bg-orange-500 text-white hover:bg-orange-600 focus:ring-orange-500;
+}
+
+.btn-secondary {
+    @apply bg-gray-500 text-white hover:bg-gray-600 focus:ring-gray-500;
+}
+
+.card-container {
+    @apply bg-white rounded-lg shadow-md p-5 mx-auto mt-4;
+}
+
+.badge-primary {
+    @apply bg-blue-500 text-white px-2 py-1 rounded-full;
+}
+
+.badge-success {
+    @apply bg-green-500 text-white px-2 py-1 rounded-full;
+}
+
+.badge-danger {
+    @apply bg-red-500 text-white px-2 py-1 rounded-full;
+}
+
+.badge-warning {
+    @apply bg-orange-500 text-white px-2 py-1 rounded-full;
+}
+
+.badge-secondary {
+    @apply bg-gray-500 text-white px-2 py-1 rounded-full;
+}
+*/

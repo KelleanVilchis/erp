@@ -1,0 +1,105 @@
+<nav class="bg-base-100 flex min-h-screen w-72 flex-col gap-2 overflow-y-auto px-6 py-10">
+  <div class="mx-4 flex items-center gap-2 font-black">    
+    Wd3ERP
+  </div>
+  <ul class="menu w-full">
+    <li>
+      <a href="{% url 'main_index' %}" class="active">
+        <i class='bx bxs-home' ></i>
+        Inicio        
+      </a>
+    </li>
+    <li>
+      <details>
+        <summary>
+          <svg
+            data-src="https://unpkg.com/heroicons/20/solid/squares-2x2.svg"
+            class="h-5 w-5"></svg>
+          Catalogos
+        </summary>
+        <ul>
+          <li><a href="{% url "catalogs:iva-index" %}">IVA</a></li>
+          <li><a href="{% url "catalogs:currency-index" %}">Divisa</a></li>
+          <li><a href="{% url "catalogs:satcode-index" %}">Codigos de SAT</a></li>
+          <li><a href="{% url "catalogs:satunity-index" %}">Unidad SAT</a></li>
+          <li><a href="{% url "catalogs:productcategory-index" %}">Categorias de Productos</a></li>
+          <li><a href="{% url "catalogs:product-index" %}">Productos</a></li>
+        </ul>
+      </details>
+    </li>
+    <li>
+      <a href="{% url "sales:quote-index" %}">
+        <i class='bx bxs-business'></i>
+        Cotizaciones
+      </a>
+    </li>
+    <li>
+      <a href="{% url "sales:order-index" %}">
+        <i class='bx bxs-business'></i>
+        Pedidos
+      </a>
+    </li>
+    <li>
+      <a href="{% url "sales:invoice-index" %}">
+        <i class='bx bxs-business'></i>
+        Factura
+      </a>
+    </li>
+    <li>
+      <a href="{% url "sales:payment-index" %}">
+        <i class='bx bxs-business'></i>
+        Pagos
+      </a>
+    </li>
+    <li>
+      <a href="{% url "sales:purchaseorder-index" %}">
+        <i class='bx bxs-business'></i>
+        Orden de Compra
+      </a>
+    </li>
+    <li>
+      <a href="{% url "sales:expense-index" %}">
+        <i class='bx bxs-business'></i>
+        Gastos
+      </a>
+    </li>
+    <li>
+      <a href="{% url "sales:inventory-index" %}">
+        <i class='bx bxs-business'></i>
+        Almacen
+      </a>
+    </li>
+    <li>
+      <a href="{% url "providers:provider-index" %}">
+        <i class='bx bxs-business'></i>
+        Proveedores
+      </a>
+    </li>
+    <li>
+      <a href="{% url 'crm:organization-index' %}">
+        <i class='bx bxs-business'></i>
+        Empresas
+      </a>
+    </li>
+    <li>
+      <a href="{% url "crm:company-index" %}">
+        <i class='bx bxs-business'></i>
+        Empresas Clientes
+      </a>
+    </li>
+    {% if request.user.user_type == 'ADM' %}
+      <li>
+        <a href="{% url 'accounts:index' request.user.id %}">
+          <i class='bx bxs-user' ></i>
+          Usuarios
+        </a>
+      </li>
+    {% endif %}    
+    <li>
+      <a href="{% url "configuration:configuration-index" %}">
+        <i class='bx bxs-business'></i>
+        Configuracion
+      </a>
+    </li>  
+  </ul>
+</nav>

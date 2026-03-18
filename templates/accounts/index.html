@@ -1,0 +1,143 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Usuarios{% endblock %}
+
+{% block content %}
+
+<section class="col-span-12">
+<div class="breadcrumbs text-sm">
+    <ul>
+        <li><a href="{% url 'main_index' %}">Inicio</a></li>
+        <li><a href="{% url 'accounts:index' request.user.id %}">Usuarios</a></li>        
+    </ul>
+</div>
+</section>
+
+{% include 'components/message.html' %}
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs xl:col-span-12">
+    <div class="card-body grow-0">
+        <div class="flex justify-between gap-2">
+            <h2 class="card-title">
+                {% if request.user.user_type == 'ADM' %}
+                Usuarios
+                {% else %}
+                Usuario {{account.full_name}}
+                {% endif %}
+            </h2>            
+            {% if request.user.user_type == 'ADM' %}
+            <a href="{% url 'accounts:create' account.pk %}" class="btn btn-sm">Agregar usuario</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="table-zebra table">
+            <thead>
+                <tr>                
+                    <th>Acciones</th>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Tipo</th>
+                    <th>Estatus</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if accounts %}
+                    {% for account in accounts %}
+                    <tr>
+                        <td class="py-2 px-4 border-b space-y-2 sm:space-y-0">
+                            <a href="{% url 'accounts:show' account.id %}" class="btn btn-sm btn-success"><i class='bx bx-search'></i></a>
+                            <a href="{% url 'accounts:edit' account.id %}" class="btn btn-sm btn-primary"><i class='bx bxs-edit' ></i></a>
+                            <a href="#" class="btn btn-sm btn-accent" data-tip="Eliminar" onclick="confirmDelete('{{ account.id }}')"><i class='bx bx-trash text-white'></i></a>
+                        </td>                
+                        <td class="py-2 px-4 border-b">{{account.full_name}}</td>
+                        <td class="py-2 px-4 border-b">{{account.email}}</td>              
+                        <td class="py-2 px-4 border-b">{{account.get_user_type_display}}</td>              
+                        <td class="py-2 px-4 border-b space-y-2 sm:space-y-0">
+                            {% if account.is_active %}
+                                <span class="badge badge-success">Activo</span>
+                            {% else %}
+                                <span class="badge badge-danger">Inactivo</span>
+                            {% endif %}
+                        </td>  
+                    </tr>
+                    {% endfor %}
+                {% elif account.user_type == 'VND' %}
+                    <tr>
+                        <td class="py-2 px-4 border-b space-y-2 sm:space-y-0">
+                            <a href="{% url 'accounts:show' user.pk %}" class="btn btn-sm btn-success"><i class='bx bx-search'></i></a>
+                            <a href="{% url 'accounts:edit' user.id %}" class="btn btn-sm btn-primary"><i class='bx bxs-edit' ></i></a>
+                        </td>                
+                        <td class="py-2 px-4 border-b">{{account.full_name}}</td>
+                        <td class="py-2 px-4 border-b">{{account.email}}</td>              
+                        <td class="py-2 px-4 border-b">{{account.get_user_type_display}}</td>              
+                        <td class="py-2 px-4 border-b space-y-2 sm:space-y-0">
+                            {% if account.is_active %}
+                                <span class="badge badge-success">Activo</span>
+                            {% else %}
+                                <span class="badge badge-danger">Inactivo</span>
+                            {% endif %}
+                        </td>  
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+        <div class="card-body">
+            <div class="flex justify-center">
+                <div class="join">
+                    {% if accounts.has_previous %}
+                        <a href="?page=1" class="join-item btn btn-sm">« Primero</a>
+                        <a href="?page={{ accounts.previous_page_number }}" class="join-item btn btn-sm">‹ Anterior</a>
+                    {% endif %}
+
+                    <button class="join-item btn btn-sm btn-disabled">Página {{ accounts.number }} de {{ accounts.paginator.num_pages }}</button>
+
+                    {% if accounts.has_next %}
+                        <a href="?page={{ accounts.next_page_number }}" class="join-item btn btn-sm">Siguiente ›</a>
+                        <a href="?page={{ accounts.paginator.num_pages }}" class="join-item btn btn-sm">Último »</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+function confirmDelete(accountId) {
+    Swal.fire({
+        title: "Eliminar usuario",
+        text: "No puedes deshacer esta acción. ¿Está seguro de eliminar este usuario?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        cancelButtonText: "No",
+        confirmButtonText: "Sí",
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch("{% url 'accounts:delete' 0 %}".replace('0', accountId), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(async response => {
+                if (response.ok) {
+                    Swal.fire("Eliminado", "El usuario ha sido eliminado.", "success")
+                        .then(() => location.reload());
+                } else {
+                    const errorData = await response.json();
+                    const errorMsg = errorData.detail || errorData.error || "No se pudo eliminar el usuario.";
+                    Swal.fire("Error", errorMsg, "error");
+                }
+            })
+            .catch(() => {
+                Swal.fire("Error", "Ocurrió un error al intentar eliminar el usuario.", "error");
+            });
+        }
+    });
+}
+</script>
+
+{% endblock%}

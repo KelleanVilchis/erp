@@ -1,0 +1,14 @@
+celery -A wd3erp beat -l INFO
+celery -A wd3erp worker -Q nombre_cola --loglevel=info
+celery -A wd3erp worker --loglevel=info
+
+en Windows
+celery -A wd3erp worker -Q nombre_cola --pool=solo --loglevel=info
+celery -A wd3erp worker --pool=solo --loglevel=info
+
+
+python manage.py collectstatic
+python manaage.py loaddata #####
+
+
+docker-compose exec web celery -A wd3erp worker --loglevel=info

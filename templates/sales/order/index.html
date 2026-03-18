@@ -1,0 +1,177 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% load humanize %}
+{% block title %}Pedidos{% endblock %}
+
+{% block content %}
+
+<section class="col-span-12">
+    <div class="breadcrumbs text-sm">
+        <ul>
+            <li><a href="{% url 'main_index' %}">Inicio</a></li>
+            <li><a href="{% url 'sales:order-index' %}">Pedidos</a></li>        
+        </ul>
+    </div>
+</section>
+
+{% include 'components/message.html' %}
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs xl:col-span-12">
+    <div class="card-body grow-0">
+        <div class="flex justify-between gap-2">
+            <h2 class="card-title">Lista de Pedidos</h2>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="table-zebra table">
+            <thead>
+                <tr>
+                    <th>Acciones</th>
+                    <th>Estatus</th>
+                    <th>Contacto</th>
+                    <th>Empresa Cliente</th>
+                    <th>Fecha de Creacion</th>
+                    <th>Fecha de Vencimiento</th>
+                    <th>
+                        <div class="flex justify-between w-full">
+                            <span></span>
+                            <span>Total</span>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td class="py-2 px-4 border-b space-y-2 sm:space-y-0">
+                        <a href="{% url "sales:order-show" order.pk %}" class="btn btn-sm btn-success tooltip" data-tip="Ver">
+                            <i class='bx bx-search'></i>
+                        </a>
+                        <a href="{% url "sales:order-edit" order.pk %}" class="btn btn-sm btn-primary tooltip" data-tip="Editar">
+                            <i class='bx bxs-edit'></i>
+                        </a>
+                        <a href="#" class="btn btn-sm btn-accent tooltip" data-tip="Cancelar" onclick="confirmCancel('{{ order.pk }}')">
+                            <i class='bx bx-trash text-white'></i>
+                        </a>
+                        <a href="{% url "sales:order-send" order.pk %}" class="btn btn-sm btn tooltip" data-tip="Entregar">
+                            <i class='bx bx-envelope'></i>
+                        </a>
+                        <!-- 🔥 BOTÓN DE FACTURAR -->
+                        <form action="{% url 'sales:invoice-create' order.pk %}" method="post" class="inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-warning tooltip" data-tip="Facturar">
+                                <i class='bx bx-receipt'></i>
+                            </button>
+                        </form>
+                    </td>
+                    <td class="py-2 px-4 border-b">{{ order.get_status_display }}</td>
+                    <td class="py-2 px-4 border-b">{{ order.quote.contact }}</td>
+                    <td class="py-2 px-4 border-b">{{ order.quote.contact.company }}</td>
+                    <td class="py-2 px-4 border-b">{{ order.created_at }}</td>
+                    <td class="py-2 px-4 border-b">{{ order.expiration_date }}</td>
+                    <td class="py-2 px-4 border-b font-mono">
+                        <div class="flex justify-between w-full">
+                            <span></span>
+                            <span>${{ order.total|floatformat:2|intcomma }}</span>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="card-body">
+            <div class="flex justify-center">
+                <div class="join">
+                    {% if orders.has_previous %}
+                        <a href="?page=1" class="join-item btn btn-sm">« Primero</a>
+                        <a href="?page={{ orders.previous_page_number }}" class="join-item btn btn-sm">‹ Anterior</a>
+                    {% endif %}
+
+                    <button class="join-item btn btn-sm btn-disabled">Página {{ orders.number }} de {{ orders.paginator.num_pages }}</button>
+
+                    {% if orders.has_next %}
+                        <a href="?page={{ orders.next_page_number }}" class="join-item btn btn-sm">Siguiente ›</a>
+                        <a href="?page={{ orders.paginator.num_pages }}" class="join-item btn btn-sm">Último »</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+function confirmCancel(orderId) {
+    Swal.fire({
+        title: "Cancelar pedido",
+        text: "No puede deshacer esta acción. ¿Está seguro de cancelar este pedido?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        cancelButtonText: "No",
+        confirmButtonText: "Sí",
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch("{% url 'sales:order-delete' 0 %}".replace('0', orderId), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(async response => {
+                if (response.ok) {
+                    Swal.fire("Cancelado", "El pedido ha sido cancelado.", "success")
+                        .then(() => location.reload());
+                } else {
+                    const errorData = await response.json();
+                    const errorMsg = errorData.detail || errorData.error || "No se pudo cancelar el pedido.";
+                    Swal.fire("Error", errorMsg, "error");
+                }
+            })
+            .catch(() => {
+                Swal.fire("Error", "Ocurrió un error al intentar cancelar el pedido.", "error");
+            });
+        }
+    });
+}
+
+function generateInvoice(orderId) {
+    Swal.fire({
+        title: "Generar Factura",
+        text: "¿Desea generar la factura para este pedido?",
+        icon: "question",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        cancelButtonText: "No",
+        confirmButtonText: "Sí",
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch("#".replace('0', orderId), {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}",
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(async response => {
+                if (response.ok) {
+                    Swal.fire("Facturado", "La factura fue generada con éxito.", "success")
+                        .then(() => location.reload());
+                } else {
+                    const errorData = await response.json();
+                    const errorMsg = errorData.detail || errorData.error || "No se pudo generar la factura.";
+                    Swal.fire("Error", errorMsg, "error");
+                }
+            })
+            .catch(() => {
+                Swal.fire("Error", "Ocurrió un error al intentar generar la factura.", "error");
+            });
+        }
+    });
+}
+</script>
+
+{% endblock %}

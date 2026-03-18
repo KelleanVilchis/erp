@@ -1,0 +1,39 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Orden de Compra{% endblock %}
+
+{% block content %}
+<section class="col-span-12">
+    <div class="breadcrumbs text-sm">
+        <ul>
+            <li><a href="{% url 'main_index' %}">Inicio</a></li>
+            <li><a href="{% url 'sales:purchaseorder-index' %}">Ordenes de Compra</a></li>
+            <li>Editar Orden de Compra</li>
+        </ul>
+    </div>
+</section>
+
+{% include 'components/message.html' %}
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs p-2">
+    <form action="{% url 'sales:purchaseorder-edit' purchase_order.pk %}" method="POST">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 gap-4">
+            {% for field in form %}
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">{{ field.label }}</legend>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <p class="fieldset-label text-red-500">{{ error }}</p>
+                    {% endfor %}
+                </fieldset>
+            {% endfor %}
+
+            <div class="flex flex-col space-y-2 sm:flex-row sm:space-x-2 sm:space-y-0">
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <a href="{% url 'sales:purchaseorder-index' %}" class="btn btn-neutral">Regresar</a>
+            </div>
+        </div>
+    </form>
+</section>
+{% endblock %}

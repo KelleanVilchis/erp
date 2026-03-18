@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cotización</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f7f9fc;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    .container {
+      background-color: #fff;
+      max-width: 600px;
+      margin: auto;
+      padding: 20px;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    h2 {
+      color: #2a9d8f;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background-color: #264653;
+      color: white;
+    }
+    tfoot td {
+      font-weight: bold;
+      border-top: 2px solid #264653;
+    }
+    .footer {
+      margin-top: 25px;
+      font-size: 14px;
+      color: #666;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Cotización #12345</h2>
+    <p><strong>Cliente:</strong> Juan Pérez</p>
+    <p><strong>Fecha:</strong> 04/06/2025</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Producto / Servicio</th>
+          <th>Cantidad</th>
+          <th>Precio Unitario</th>
+          <th>Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Producto A</td>
+          <td>2</td>
+          <td>$150.00</td>
+          <td>$300.00</td>
+        </tr>
+        <tr>
+          <td>Servicio B</td>
+          <td>1</td>
+          <td>$500.00</td>
+          <td>$500.00</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" style="text-align:right;">Total</td>
+          <td>$800.00</td>
+        </tr>
+      </tfoot>
+    </table>
+
+    <p>Gracias por su preferencia.</p>
+
+    <div class="footer">
+      <p>Si tiene alguna duda, contáctenos a soporte@tudominio.com</p>
+    </div>
+  </div>
+</body>
+</html>

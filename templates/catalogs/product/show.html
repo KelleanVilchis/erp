@@ -1,0 +1,240 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Producto{% endblock %}
+
+{% block content %}
+<section class="col-span-12">
+    <div class="breadcrumbs text-sm">
+        <ul>
+            <li><a href="{% url 'main_index' %}">Inicio</a></li>
+            <li><a href="#">Catálogos</a></li>        
+            <li><a href="{% url 'catalogs:product-index' %}">Producto</a></li>
+            <li>Ver Producto</li>
+        </ul>
+    </div>
+</section>
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs p-2">
+    <div class="bg-white overflow-hidden shadow rounded-lg border">
+        <div class="border-t border-gray-200 px-4 py-5 sm:p-0">
+            <dl class="sm:divide-y sm:divide-gray-200">
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">SKU</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ product.sku }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Nombre</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ product.name }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Descripción</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ product.description }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">IVA</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ product.iva }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Código</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ product.code }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Unidad</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ product.unit }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Precio de Compra</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ product.purchase_price }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Precio de Venta</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ product.sale_price }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Divisa</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ product.currency }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Categoría</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ product.category }} 
+                    </dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+    {% if request.user.user_type == 'ADM' %}
+
+    <div class="my-4 flex flex-wrap gap-2">
+        <a href="{% url 'catalogs:product-edit' product.pk %}" class="btn btn-primary">
+            <i class='bx bxs-edit'></i>
+        </a>
+        <a href="#" class="btn btn-accent" onclick="confirmDelete('{{ product.pk }}')">
+            <i class='bx bx-trash text-white'></i>
+        </a>
+    </div>
+    {% endif %}
+    <div class="my-4">
+        <a href="{% url 'catalogs:product-index' %}" class="btn btn-neutral">Regresar</a>
+    </div>
+</section>
+
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs xl:col-span-12 mt-6">
+    <div class="card-body grow-0">
+        <div class="flex justify-between gap-2">
+            <h2 class="card-title">Proveedores de este producto</h2>
+            <a href="{% url "catalogs:productprovider-create" product.pk %}" class="btn btn-sm">
+                Agregar proveedor
+            </a>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="table-zebra table">
+            <thead>
+                <tr>
+                    <th>Acciones</th>
+                    <th>Código-Producto</th>
+                    <th>Proveedor</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for pp in products_provider %}
+                <tr>
+                    <td class="py-2 px-4 border-b space-y-2 sm:space-y-0">
+                        <a href="{% url "catalogs:productprovider-edit" pp.pk %}"
+                           class="btn btn-sm btn-primary tooltip" data-tip="Editar">
+                           <i class='bx bxs-edit'></i>
+                        </a>
+                        <a href="#"
+                           class="btn btn-sm btn-accent tooltip"
+                           data-tip="Eliminar"
+                           onclick="confirmDeleteProductProvider('{{ pp.pk }}')">
+                           <i class='bx bx-trash text-white'></i>
+                        </a>
+                    </td>
+                    <td class="py-2 px-4 border-b">{{ pp.code }}</td>
+                    <td class="py-2 px-4 border-b">{{ pp.provider }}</td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center">No hay proveedores asignados</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        <div class="card-body">
+            <div class="flex justify-center">
+                <div class="join">
+                    {% if products_provider.has_previous %}
+                        <a href="?page=1" class="join-item btn btn-sm">« Primero</a>
+                        <a href="?page={{ products_provider.previous_page_number }}" class="join-item btn btn-sm">‹ Anterior</a>
+                    {% endif %}
+
+                    <button class="join-item btn btn-sm btn-disabled">Página {{ products_provider.number }} de {{ products_provider.paginator.num_pages }}</button>
+
+                    {% if products_provider.has_next %}
+                        <a href="?page={{ products_provider.next_page_number }}" class="join-item btn btn-sm">Siguiente ›</a>
+                        <a href="?page={{ products_provider.paginator.num_pages }}" class="join-item btn btn-sm">Último »</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+function confirmDeleteProductProvider(ppId) {
+    Swal.fire({
+        title: "Eliminar proveedor",
+        text: "¿Quitar este proveedor de este producto?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        cancelButtonText: "No",
+        confirmButtonText: "Sí",
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch("{% url 'catalogs:productprovider-delete' 0 %}".replace('0', ppId), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(async response => {
+                if (response.ok) {
+                    Swal.fire("Eliminado", "Se ha quitado el proveedor.", "success")
+                        .then(() => location.reload());
+                } else {
+                    const errorData = await response.json();
+                    const errorMsg = errorData.detail || errorData.error || "No se pudo eliminar.";
+                    Swal.fire("Error", errorMsg, "error");
+                }
+            })
+            .catch(() => {
+                Swal.fire("Error", "Ocurrió un error al intentar eliminar el proveedor.", "error");
+            });
+        }
+    });
+}
+</script>
+
+
+<script>
+    function confirmDelete(productId) {
+        Swal.fire({
+            title: "Eliminar producto",
+            text: "No puede deshacer esta acción. ¿Está seguro de eliminar este producto?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            cancelButtonText: "No",
+            confirmButtonText: "Sí",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch("{% url 'catalogs:product-delete' 0 %}".replace('0', productId), {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(async response => {
+                    if (response.ok) {
+                        Swal.fire("Eliminado", "El producto ha sido eliminado.", "success")
+                            .then(() => location.href = "{% url 'catalogs:product-index' %}");
+                    } else {
+                        const errorData = await response.json();
+                        const errorMsg = errorData.detail || errorData.error || "No se pudo eliminar el producto.";
+                        Swal.fire("Error", errorMsg, "error");
+                    }
+                })
+                .catch(error => {
+                    Swal.fire("Error", "Ocurrió un error al intentar eliminar el producto.", "error");
+                });
+            }
+        });
+    }
+</script>
+{% endblock %}

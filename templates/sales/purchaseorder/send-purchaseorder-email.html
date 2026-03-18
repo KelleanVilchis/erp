@@ -1,0 +1,71 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Orden de Compra{% endblock %}
+
+{% block content %}
+<section class="col-span-12">
+    <div class="breadcrumbs text-sm">
+        <ul>
+            <li><a href="{% url 'main_index' %}">Inicio</a></li>
+            <li><a href="{% url 'sales:purchaseorder-index' %}">Ordenes de Compra</a></li>
+            <li>Detalle</li>
+        </ul>
+    </div>
+</section>
+
+{% include 'components/message.html' %}
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs xl:col-span-12">
+    <div class="card-body grow-0">
+        <div class="flex justify-between gap-2">
+            <h2 class="card-title">Información de la Orden de Compra</h2>
+            {% if purchase_order.status == 2 %} {# Por pagar #}
+            <a href="{% url 'sales:purchaseorder-pay' purchase_order.pk %}" class="btn btn-success">
+                <i class='bx bx-dollar-circle'></i> Registrar Pago
+            </a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="table-zebra table">
+            <thead>
+                <tr>
+                    <th>Número</th>
+                    <th>Proveedor</th>
+                    <th>Status</th>
+                    <th>Fecha de Creación</th>
+                    <th>Fecha de Vencimiento</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ purchase_order.id|default:"-" }}</td>
+                    <td>{{ purchase_order.provider }}</td>
+                    <td>{{ purchase_order.get_status_display }}</td>
+                    <td>{{ purchase_order.created_at|date:"j \d\e F \d\e Y H:i" }}</td>
+                    <td>{{ purchase_order.expiration_date|date:"j \d\e F \d\e Y" }}</td>
+                    <td class="font-mono">${{ purchase_order.total|floatformat:2|intcomma }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <form method="POST" action="{% url 'sales:purchaseorder-sendemail' purchase_order.pk %}" class="flex flex-col items-center gap-4 mt-6 mb-4">
+            {% csrf_token %}
+            <label for="contact_select" class="text-sm font-medium">Selecciona un correo:</label>
+            <select id="contact_select" name="contact_email" class="select select-bordered w-full max-w-sm">
+                {% for email_contact in email_contacts %}
+                    <option value="{{ email_contact.id }}">{{ email_contact }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-success">Enviar Orden de Compra</button>
+        </form>
+
+        <div class="text-center mt-6 mb-4">
+            <a href="{% url 'sales:purchaseorder-index' %}" class="btn">Regresar</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

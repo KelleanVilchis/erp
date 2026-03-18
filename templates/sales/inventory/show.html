@@ -1,0 +1,90 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Inventario{% endblock %}
+
+{% block content %}
+<section class="col-span-12">
+    <div class="breadcrumbs text-sm">
+        <ul>
+            <li><a href="{% url 'main_index' %}">Inicio</a></li>
+            <li><a href="#">Inventario</a></li>        
+            <li><a href="{% url 'sales:inventory-index' %}">Listado</a></li>
+            <li>Ver inventario</li>
+        </ul>
+    </div>
+</section>
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs p-2">
+    <div class="bg-white overflow-hidden shadow rounded-lg border">
+        <div class="border-t border-gray-200 px-4 py-5 sm:p-0">
+            <dl class="sm:divide-y sm:divide-gray-200">
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Producto</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ inventory.product.name }}
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Cantidad en existencia</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ inventory.quantity }}
+                    </dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    {% if request.user.user_type == 'ADM' %}
+    <div class="my-4 flex flex-wrap gap-2">
+        <a href="{% url 'sales:inventory-edit' inventory.pk %}" class="btn btn-primary tooltip" data-tip="Editar">
+            <i class='bx bxs-edit'></i>
+        </a>
+        <a href="#" class="btn btn-accent tooltip" data-tip="Eliminar" onclick="confirmDelete('{{ inventory.pk }}')">
+            <i class='bx bx-trash text-white'></i>
+        </a>
+    </div>
+    {% endif %}
+
+    <div class="my-4">
+        <a href="{% url 'sales:inventory-index' %}" class="btn btn-neutral">Regresar</a>
+    </div>
+</section>
+
+<script>
+    function confirmDelete(inventoryId) {
+        Swal.fire({
+            title: "Eliminar inventario",
+            text: "No puede deshacer esta acción. ¿Está seguro de eliminar este registro de inventario?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            cancelButtonText: "No",
+            confirmButtonText: "Sí",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch("{% url 'sales:inventory-delete' 0 %}".replace('0', inventoryId), {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(async response => {
+                    if (response.ok) {
+                        Swal.fire("Eliminado", "El registro de inventario ha sido eliminado.", "success")
+                            .then(() => location.href = "{% url 'sales:inventory-index' %}");
+                    } else {
+                        const errorData = await response.json();
+                        const errorMsg = errorData.detail || errorData.error || "No se pudo eliminar el inventario.";
+                        Swal.fire("Error", errorMsg, "error");
+                    }
+                })
+                .catch(() => {
+                    Swal.fire("Error", "Ocurrió un error al intentar eliminar el inventario.", "error");
+                });
+            }
+        });
+    }
+</script>
+{% endblock %}

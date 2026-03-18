@@ -1,0 +1,260 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Contactos{% endblock %}
+
+{% block content %}
+<section class="col-span-12">
+    <div class="breadcrumbs text-sm">
+        <ul>
+            <li><a href="{% url 'main_index' %}">Inicio</a></li>
+            <li><a href="{% url 'crm:contact-index' %}">Contactos</a></li>        
+            <li>Ver contacto</li>
+        </ul>
+    </div>
+</section>
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs p-2">
+    <div class="bg-white overflow-hidden shadow rounded-lg border">
+        <div class="border-t border-gray-200 px-4 py-5 sm:p-0">
+            <dl class="sm:divide-y sm:divide-gray-200">
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Nombre</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ contact.first_name }} {{ contact.last_name }}
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Compañía</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ contact.company }}
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Puesto</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ contact.position }}
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Dueño</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ contact.owner }}
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Estatus</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ contact.status }}
+                    </dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="my-4 flex flex-wrap gap-2">
+        <a href="{% url 'crm:contact-edit' contact.pk %}" class="btn btn-primary">
+            <i class='bx bxs-edit'></i>
+        </a>
+        <a href="#" class="btn btn-accent" onclick="confirmDeleteContact('{{ contact.pk }}')">
+            <i class='bx bx-trash text-white'></i>
+        </a>
+    </div>
+
+    <div class="my-4">
+        <a href="{% url 'crm:company-show' company.pk %}" class="btn btn-neutral">Regresar</a>
+    </div>
+</section>
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs xl:col-span-12">
+    <div class="card-body grow-0">
+        <div class="flex justify-between gap-2">
+            <h2 class="card-title">Correos de Contacto</h2>
+            <a href="{% url 'crm:contactemail-create' contact.pk %}" class="btn btn-sm">Agregar Correo</a>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="table-zebra table">
+            <thead>
+                <tr>
+                    <th>Acciones</th>
+                    <th>Contacto</th>
+                    <th>Correo</th>
+                    <th>Tipo de Correo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for contactemail in contact_emails %}
+                <tr>
+                    <td class="py-2 px-4 border-b space-y-2 sm:space-y-0">
+                        <a href="{% url "crm:contactemail-show" contactemail.pk %}" class="btn btn-sm btn-success tooltip" data-tip="Ver"><i class='bx bx-search'></i></a>
+                        <a href="{% url "crm:contactemail-edit" contactemail.pk %}" class="btn btn-sm btn-primary tooltip" data-tip="Editar"><i class='bx bxs-edit'></i></a>
+                        <a href="#" class="btn btn-sm btn-accent tooltip" data-tip="Eliminar" onclick="confirmDeleteEmail('{{ contactemail.pk }}')"><i class='bx bx-trash text-white'></i></a>
+                    </td>
+                    <td class="py-2 px-4 border-b">{{ contactemail.contact }}</td>
+                    <td class="py-2 px-4 border-b">{{ contactemail.email }}</td>
+                    <td class="py-2 px-4 border-b">{{ contactemail.get_email_type_display }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs xl:col-span-12">
+    <div class="card-body grow-0">
+        <div class="flex justify-between gap-2">
+            <h2 class="card-title">Teléfonos de Contacto</h2>
+            <a href="{% url 'crm:contactphone-create' contact.pk %}" class="btn btn-sm">Agregar teléfono</a>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="table-zebra table w-full">
+            <thead>
+                <tr>
+                    <th>Acciones</th>
+                    <th>Contacto</th>
+                    <th>Número</th>
+                    <th>Tipo</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for phone in contact_phones %}
+                <tr>
+                    <td class="py-2 px-4 border-b space-y-2 sm:space-y-0">
+                        <a href="{% url 'crm:contactphone-show' phone.pk %}" class="btn btn-sm btn-success tooltip" data-tip="Ver"><i class='bx bx-search'></i></a>
+                        <a href="{% url 'crm:contactphone-edit' phone.pk %}" class="btn btn-sm btn-primary tooltip" data-tip="Editar"><i class='bx bxs-edit'></i></a>
+                        <a href="#" class="btn btn-sm btn-accent tooltip" data-tip="Eliminar" onclick="confirmDeletePhone('{{ phone.pk }}')"><i class='bx bx-trash text-white'></i></a>
+                    </td>
+                    <td class="py-2 px-4 border-b">{{ phone.contact }}</td>
+                    <td class="py-2 px-4 border-b">{{ phone.phone }}</td>
+                    <td class="py-2 px-4 border-b">{{ phone.get_phone_type_display }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-gray-500 py-4">No hay teléfonos registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<script>
+function confirmDeleteContact(contactId) {
+    Swal.fire({
+        title: "Eliminar contacto",
+        text: "¿Estás seguro? Esta acción no se puede deshacer.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonText: "Sí, eliminar",
+        cancelButtonText: "Cancelar",
+        confirmButtonColor: "#d33",
+        cancelButtonColor: "#3085d6",
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch("{% url 'crm:contact-delete' 0 %}".replace('0', contactId), {
+                method: "POST",
+                headers: {
+                    "X-CSRFToken": "{{ csrf_token }}",
+                    "Content-Type": "application/json"
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire("Eliminado", data.success, "success")
+                        .then(() => {
+                            window.location.href = data.redirect_url;
+                        });
+                } else {
+                    Swal.fire("Error", data.error || "Ocurrió un error", "error");
+                }
+            })
+            .catch(error => {
+                Swal.fire("Error", "Error de red o del servidor", "error");
+            });
+        }
+    });
+}
+</script>
+
+
+<script>
+function confirmDeletePhone(phoneId) {
+    Swal.fire({
+        title: "Eliminar teléfono",
+        text: "No puede deshacer esta acción. ¿Está seguro de eliminar este número?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        cancelButtonText: "No",
+        confirmButtonText: "Sí",
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch("{% url 'crm:contactphone-delete' 0 %}".replace('0', phoneId), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(async response => {
+                if (response.ok) {
+                    Swal.fire("Eliminado", "El número ha sido eliminado.", "success")
+                        .then(() => location.reload());
+                } else {
+                    const errorData = await response.json();
+                    const errorMsg = errorData.detail || errorData.error || "No se pudo eliminar el teléfono.";
+                    Swal.fire("Error", errorMsg, "error");
+                }
+            })
+            .catch(() => {
+                Swal.fire("Error", "Ocurrió un error al intentar eliminar el teléfono.", "error");
+            });
+        }
+    });
+}
+</script>
+
+
+<script>
+    function confirmDeleteEmail(contactEmailId) {
+        Swal.fire({
+            title: "Eliminar correo de contacto",
+            text: "No puede deshacer esta acción. ¿Está seguro de eliminar este correo de contacto?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            cancelButtonText: "No",
+            confirmButtonText: "Sí",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch("{% url 'crm:contactemail-delete' 0 %}".replace('0', contactEmailId), {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(async response => {
+                    if (response.ok) {
+                        const data = await response.json();
+                        Swal.fire("Eliminado", "El correo de contacto ha sido eliminado.", "success")
+                            .then(() => location.href = data.redirect_url);
+                    } else {
+                        const errorData = await response.json();
+                        const errorMsg = errorData.detail || errorData.error || "No se pudo eliminar el correo de contacto.";
+                        Swal.fire("Error", errorMsg, "error");
+                    }
+                })
+                .catch(error => {
+                    Swal.fire("Error", "Ocurrió un error al intentar eliminar el correo de contacto.", "error");
+                });
+            }
+        });
+    }
+</script>
+
+{% endblock %}

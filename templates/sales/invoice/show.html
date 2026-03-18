@@ -1,0 +1,106 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Factura{% endblock %}
+
+{% block content %}
+<section class="col-span-12">
+    <div class="breadcrumbs text-sm">
+        <ul>
+            <li><a href="{% url 'main_index' %}">Inicio</a></li>
+            <li><a href="{% url 'sales:invoice-index' %}">Facturas</a></li>
+            <li>Ver Factura</li>
+        </ul>
+    </div>
+</section>
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs p-2">
+    <div class="bg-white overflow-hidden shadow rounded-lg border">
+        <div class="border-t border-gray-200 px-4 py-5 sm:p-0">
+            <dl class="sm:divide-y sm:divide-gray-200">
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Numero de Factura</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ invoice.invoice_number }}
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Pedido</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ invoice.order }}
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Fecha</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ invoice.issued_at|date:"d/m/Y" }}
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Total</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        ${{ invoice.total|floatformat:2 }}
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Estatus</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ invoice.get_status_display }}
+                    </dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="my-4 flex flex-wrap gap-2">
+        <a href="{% url 'sales:invoice-edit' invoice.pk %}" class="btn btn-primary">
+            <i class='bx bxs-edit'></i>
+        </a>
+        <a href="#" class="btn btn-accent" onclick="confirmDelete('{{ invoice.pk }}')">
+            <i class='bx bx-trash text-white'></i>
+        </a>
+    </div>
+
+    <div class="my-4">
+        <a href="{% url 'sales:invoice-index' %}" class="btn btn-neutral">Regresar</a>
+    </div>
+</section>
+
+<script>
+    function confirmDelete(invoiceId) {
+        Swal.fire({
+            title: "Eliminar factura",
+            text: "No se puede deshacer esta acción. ¿Está seguro de eliminar esta factura?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6",
+            cancelButtonColor: "#d33",
+            cancelButtonText: "No",
+            confirmButtonText: "Sí",
+        }).then((result) => {
+            if (result.isConfirmed) {
+                fetch("{% url 'sales:invoice-delete' 0 %}".replace('0', invoiceId), {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(async response => {
+                    if (response.ok) {
+                        Swal.fire("Eliminada", "La factura ha sido eliminada.", "success")
+                            .then(() => location.href = "{% url 'sales:invoice-index' %}");
+                    } else {
+                        const errorData = await response.json();
+                        const errorMsg = errorData.detail || errorData.error || "No se pudo eliminar la factura.";
+                        Swal.fire("Error", errorMsg, "error");
+                    }
+                })
+                .catch(() => {
+                    Swal.fire("Error", "Ocurrió un error al intentar eliminar la factura.", "error");
+                });
+            }
+        });
+    }
+</script>
+
+{% endblock %}

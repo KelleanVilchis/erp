@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Cotización de Productos</title>
+    <style>
+        @page {
+            margin: 2cm;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 10px;
+            color: #000;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+            margin-bottom: 10px;
+        }
+
+        th, td {
+            padding: 4px;
+            vertical-align: top;
+        }
+
+        .section-title {
+            font-weight: bold;
+            background-color: #f5f5f5;
+            text-align: left;
+            padding: 6px;
+            border: 1px solid #ccc;
+        }
+
+        .content-table td {
+            border: 1px solid #ccc;
+        }
+
+        .items th, .items td {
+            border: 1px solid #ccc;
+            text-align: center;
+        }
+
+        td.left {
+            text-align: left;
+        }
+
+        td.right {
+            text-align: right;
+        }
+
+        .totales {
+            width: 40%;
+            float: right;
+            margin-top: 10px;
+        }
+
+        .totales td {
+            padding: 4px;
+            text-align: right;
+        }
+
+        .totales td:first-child {
+            text-align: left;
+            font-weight: bold;
+        }
+
+        .footer {
+            clear: both;
+            text-align: center;
+            font-size: 9px;
+            margin-top: 30px;
+        }
+
+        hr {
+            border: 1px solid #ccc;
+            margin: 10px 0;
+        }
+
+        .notas {
+            margin-top: 20px;
+        }
+
+        .tabla-productos th,
+        .tabla-productos td {
+            border: none !important;
+            padding: 4px;
+        }
+
+        .tabla-productos {
+            width: 100%;
+            font-size: 10px;
+            margin-bottom: 10px;
+            border-collapse: separate;
+        }
+    </style>
+</head>
+<body>
+
+<h1>ORDEN DE COMRPA DE PRODUCTOS</h1>
+<hr>
+
+<!-- EMPRESA EMISORA Y CLIENTE RECEPTOR -->
+<table>
+    <tr>
+        <td colspan="2" class="section-title">EMPRESA EMISORA</td>
+        <td colspan="2" class="section-title">CLIENTE RECEPTOR</td>
+    </tr>
+    <tr class="content-table">
+        <td><strong>Nombre:</strong></td>
+        <td>{{ organization.name }}</td>
+        <td><strong>Nombre:</strong></td>
+        <td>{{ provider.name }}</td>
+    </tr>
+    <tr class="content-table">
+        <td><strong>Dirección:</strong></td>
+        <td>{{ organization.address }}</td>
+        <td><strong>Dirección:</strong></td>
+        <td>{{ provider.address }}</td>
+    </tr>
+    <tr class="content-table">
+        <td><strong>Teléfono:</strong></td>
+        <td>{{ organization.phone }}</td>
+        <td><strong>Teléfono:</strong></td>
+        <td>{{ provider.phone }}</td>
+    </tr>
+    <tr class="content-table">
+        <td><strong>Email:</strong></td>
+        <td>{{ organization.email }}</td>
+        <td><strong>Email:</strong></td>
+        <td>{{ provider.email }}</td>
+    </tr>
+    <tr class="content-table">
+        <td><strong>Sitio Web:</strong></td>
+        <td>{{ organization.website }}</td>
+        <td><strong>Sitio Web:</strong></td>
+        <td>{{ provider.website }}</td>
+    </tr>
+    <tr class="content-table">
+        <td><strong>RFC:</strong></td>
+        <td>{{ organization.tax_id }}</td>
+        <td><strong>RFC:</strong></td>
+        <td>{{ provider.tax_id }}</td>
+    </tr>
+</table>
+
+<!-- DETALLES DE LA FACTURA Y PAGO -->
+<table>
+    <tr>
+        <td colspan="2" class="section-title">DETALLES DE LA FACTURA</td>
+        <td colspan="2" class="section-title">INFORMACIÓN DE PAGO</td>
+    </tr>
+    <tr class="content-table">
+        <td><strong>No. de Factura:</strong></td>
+        <td>{{ purchaseorder.id }}</td>
+        <td><strong>Método de Pago:</strong></td>
+        <td>—</td>
+    </tr>
+    <tr class="content-table">
+        <td><strong>Fecha de Emisión:</strong></td>
+        <td>{{ purchaseorder.created_at|date:"j \\d\\e F \\d\\e Y" }}</td>
+        <td><strong>Forma de Pago:</strong></td>
+        <td>—</td>
+    </tr>
+    <tr class="content-table">
+        <td><strong>Vigencia:</strong></td>
+        <td>{{ purchaseorder.expiration_date|date:"j \\d\\e F \\d\\e Y" }}</td>
+    </tr>
+</table>
+
+<!-- TABLA DE PRODUCTOS -->
+<table class="tabla-productos">
+    <thead>
+        <tr>
+            <th class="section-title">SKU</th>
+            <th class="section-title">Cant</th>
+            <th class="section-title">Nombre</th>
+            <th class="section-title">Precio</th>
+            <th class="section-title">IVA</th>
+            <th class="section-title">Moneda</th>
+            <th class="section-title">Código</th>
+            <th class="section-title">Unidad</th>
+            <th class="section-title">Desc</th>
+            <th class="section-title">Subtotal</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in productos %}
+        <tr>
+            <td>{{ item.product.sku }}</td>
+            <td class="right">{{ item.quantity }}</td>
+            <td class="right">{{ item.product.name }}</td>
+            <td class="right">
+                {{ item.product.sale_price|floatformat:2 }}
+            </td>
+            <td class="right">{{ item.product.iva }}%</td>
+            <td class="right">{{ item.product.currency }}</td>
+            <td class="right">{{ item.product.code }}</td>
+            <td class="right">{{ item.product.unit.name }}</td>
+            <td class="right">{{ item.discount }}%</td>
+            <td class="right">
+                {% if item.product.currency == "USD" %}$ 
+                {% elif item.product.currency == "MXN" %}$ 
+                {% elif item.product.currency == "EUR" %}€ 
+                {% else %}{{ item.product.currency }} 
+                {% endif %}
+                {{ item.subtotal|floatformat:2 }}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<!-- TOTALES -->
+<table class="totales" style="border: none;">
+    <tr>
+        <td style="border: none;">Desc:</td>
+        <td style="border: none;">
+            -${{ quote.total_descuentos|floatformat:2 }}
+        </td>
+    </tr>
+    <tr>
+        <td style="border: none;">Total de Cotización:</td>
+        <td style="border: none;">
+            ${{ quote.total|floatformat:2 }}
+        </td>
+    </tr>
+</table>
+
+<!-- NOTAS -->
+{% if quote.notes %}
+<div class="notas">
+    <h2>Notas</h2>
+    <p>{{ quote.notes|linebreaks }}</p>
+</div>
+{% endif %}
+
+<!-- FOOTER -->
+<div class="footer">
+    Cotización generada por <strong>{{ organization.name }}</strong>
+</div>
+
+</body>
+</html>

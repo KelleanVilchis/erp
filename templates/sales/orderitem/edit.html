@@ -1,0 +1,57 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Pedido{% endblock %}
+
+{% block content %}
+<section class="col-span-12">
+    <div class="breadcrumbs text-sm">
+        <ul>
+            <li><a href="{% url 'main_index' %}">Inicio</a></li>  
+            <li><a href="{% url 'sales:order-index' %}">Pedidos</a></li>
+            <li>Editar Artículo de Pedido</li>
+        </ul>
+    </div>
+</section>
+
+{% include 'components/message.html' %}
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs p-2">
+    <form action="{% url 'sales:orderitem-edit' orderitem.id %}" method="POST">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 gap-4">
+            {% for field in form %}
+                <fieldset class="fieldset">
+                    <legend class="fieldset-legend">{{ field.label }}</legend>
+                    {{ field }}
+                    {% for error in field.errors %}
+                        <p class="fieldset-label text-red-500">{{ error }}</p>
+                    {% endfor %}
+                </fieldset>
+            {% endfor %}
+
+            <div class="flex flex-col space-y-2 sm:flex-row sm:space-x-2 sm:space-y-0">
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <a href="{% url 'sales:order-show' order.pk %}" class="btn btn-neutral">Regresar</a>
+            </div>
+        </div>
+    </form>
+</section>
+
+<script>
+    let products = document.getElementById('id_product')
+    let unit_price = document.getElementById('id_unit_price')
+    products.addEventListener('change',()=>{
+        let valorSeleccionado = products.value;
+        fetch('{% url "sales:quoteitem-fetchproducts" %}')
+        .then(response => response.json())
+        .then(data => {
+            data.forEach(product => {
+                if(valorSeleccionado == product.id){
+                    unit_price.value = product.sale_price 
+                }
+            }); 
+        })
+    })
+</script>
+
+{% endblock %}

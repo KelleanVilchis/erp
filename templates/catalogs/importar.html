@@ -1,0 +1,67 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% block title %}Importar{% endblock %}
+
+{% block content %}
+
+<section class="col-span-12 mb-6">
+  <div class="breadcrumbs text-sm text-base-content/70">
+    <ul>
+      <li><a href="{% url 'main_index' %}" class="hover:text-accent">Inicio</a></li>
+      <li><a href="#" class="hover:text-accent">Catálogos</a></li>     
+    </ul>
+  </div>
+</section>
+
+{% include 'components/message.html' %}
+
+<section class="card bg-base-100 col-span-12 shadow-xl xl:col-span-12">
+  <div class="card-body px-10 py-12 space-y-10">
+
+    <div class="space-y-2">
+      <h2 class="text-2xl font-bold text-base-content">
+        Importar 
+        {% if app == "iva" %} IVAs
+        {% elif app == "currency" %} Divisas
+        {% elif app == "satcode" %} Códigos SAT
+        {% elif app == "satunity" %} Unidades SAT
+        {% elif app == "productcategory" %} Categoría de Productos
+        {% elif app == "product" %} Productos{% endif %}
+      </h2>
+      <p class="text-base text-base-content/70">
+        Sube un archivo <span class="font-semibold text-accent">.xlsx</span> para cargar nuevos productos al sistema.
+      </p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" class="space-y-8">
+      {% csrf_token %}
+
+      <div class="space-y-3">
+        <label for="fileUpload" class="block text-sm font-medium text-base-content">
+          Archivo Excel
+        </label>
+
+        <div class="relative group">
+          <input id="fileUpload" name="my_file" type="file" accept=".xlsx"
+            class="file-input file-input-bordered w-full max-w-lg transition-all duration-300 file-input-accent hover:shadow-lg"
+            required>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-4 pt-6 border-t border-base-300">
+        <button type="submit" class="btn btn-success px-6 py-2 rounded-xl shadow-md hover:scale-105 transition-transform">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+          </svg>
+          Importar
+        </button>
+
+        <a href="{% url 'catalogs:'|add:app|add:'-index' %}" class="btn btn-outline px-6 py-2 rounded-xl hover:btn-error hover:text-white shadow-sm hover:scale-105 transition-transform">
+          Cancelar
+        </a>
+      </div>
+    </form>
+  </div>
+</section>
+
+{% endblock %}

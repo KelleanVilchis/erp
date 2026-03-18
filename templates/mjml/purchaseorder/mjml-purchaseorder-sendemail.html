@@ -1,0 +1,68 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% load humanize %}
+
+{% block title %}Confirmación de Pedido{% endblock %}
+
+{% block content %}
+<section class="col-span-12">
+    <div class="breadcrumbs text-sm">
+        <ul>
+            <li><a href="{% url 'main_index' %}">Inicio</a></li>
+            <li><a href="{% url 'sales:quote-index' %}">Cotizaciones</a></li>
+            <li>Confirmación</li>
+        </ul>
+    </div>
+</section>
+
+{% include 'components/message.html' %}
+
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs xl:col-span-12">
+    <div class="card-body grow-0">
+        <div class="flex justify-between gap-2">
+            <h2 class="card-title">Informacion de la Orden de Compra</h2>
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="table-zebra table">
+            <thead>
+                <tr>
+                    <th>Estatus</th>
+                    <th>Contacto</th>
+                    <th>Empresa</th>
+                    <th>Fecha de Creación</th>
+                    <th>Fecha de Vencimiento</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{ quote.get_status_display }}</td>
+                    <td>{{ quote.contact }}</td>
+                    <td>{{ quote.contact.company }}</td>
+                    <td>{{ quote.created_at }}</td>
+                    <td>{{ quote.expiration_date|date:"j \d\e F \d\e Y" }}</td>
+                    <td class="font-mono">${{ quote.total|floatformat:2|intcomma }}</td>
+                </tr>
+            </tbody>
+        </table>
+        <form method="POST" action="{% url 'sales:quote-sendemail' quote.pk %}" class="flex flex-col items-center gap-4 mt-6 mb-4">
+            {% csrf_token %}
+            <label for="contact_select" class="text-sm font-medium">Selecciona un correo:</label>
+            <select id="contact_select" name="contact_email" class="select select-bordered w-full max-w-sm">
+                {% for email_contact in email_contacts %}
+                    <option value="{{ email_contact.id }}">{{ email_contact }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn btn-success">Enviar Cotizacion</button>
+        </form>
+
+        <!-- Botón para regresar -->
+        <div class="text-center mt-6 mb-4">
+            <a href="{% url 'sales:quote-index' %}" class="btn">Regresar</a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

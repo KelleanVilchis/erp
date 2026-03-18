@@ -1,0 +1,286 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Breadcrumbs -->
+<section class="col-span-12">
+  <div class="breadcrumbs text-sm mb-4">
+    <ul>
+      <li><a href="{% url 'main_index' %}">Inicio</a></li>
+      <li><a href="#">Dashboard</a></li>
+    </ul>
+  </div>
+</section>
+
+
+<!-- Tarjetas de métricas principales - Versión con Width Ajustado -->
+<section class="col-span-12 mb-8">
+  <div class="flex flex-wrap gap-4 justify-between items-stretch">
+    <!-- Ventas Hoy -->
+    <div class="card bg-base-100 shadow-lg rounded-xl overflow-hidden" style="min-width: 200px; flex: 1;">
+      <div class="card-body p-5 text-white">
+        <div class="flex items-center justify-between h-full">
+          <div class="flex-1">
+            <p class="text-blue-100 text-sm font-medium mb-2">Ventas Hoy</p>
+            <h3 class="text-2xl font-bold mb-2">${{ventas_hoy}}</h3>
+            <div class="flex items-center">
+              <span class="text-sm opacity-90"></span>
+            </div>
+          </div>
+          <div class="bg-blue-400 bg-opacity-30 p-3 rounded-full flex-shrink-0 ml-3">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Órdenes Hoy -->
+    <div class="card bg-base-100 shadow-lg rounded-xl overflow-hidden" style="min-width: 200px; flex: 1;">
+      <div class="card-body p-5 text-white">
+        <div class="flex items-center justify-between h-full">
+          <div class="flex-1">
+            <p class="text-green-100 text-sm font-medium mb-2">Órdenes Hoy</p>
+            <h3 class="text-2xl font-bold mb-2">{{orders_today}}</h3>
+            <div class="flex items-center">
+              <span class="text-sm opacity-90"></span>
+            </div>
+          </div>
+          <div class="bg-green-400 bg-opacity-30 p-3 rounded-full flex-shrink-0 ml-3">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clientes -->
+    <div class="card bg-base-100 shadow-lg rounded-xl overflow-hidden" style="min-width: 200px; flex: 1;">
+      <div class="card-body p-5 text-white">
+        <div class="flex items-center justify-between h-full">
+          <div class="flex-1">
+            <p class="text-amber-100 text-sm font-medium mb-2">Clientes Activos</p>
+            <h3 class="text-2xl font-bold mb-2">102</h3>
+            <div class="flex items-center">
+              <span class="text-sm opacity-90"></span>
+            </div>
+          </div>
+          <div class="bg-amber-400 bg-opacity-30 p-3 rounded-full flex-shrink-0 ml-3">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Productos -->
+    <div class="card bg-base-100 shadow-lg rounded-xl overflow-hidden" style="min-width: 200px; flex: 1;">
+      <div class="card-body p-5 text-white">
+        <div class="flex items-center justify-between h-full">
+          <div class="flex-1">
+            <p class="text-rose-100 text-sm font-medium mb-2">Productos</p>
+            <a href="{% url "catalogs:product-index" %}" class="text-2xl font-bold mb-2">{{total_products}}</a>
+            <div class="flex items-center">
+              <span class="text-sm opacity-90"></span>
+            </div>
+          </div>
+          <div class="bg-rose-400 bg-opacity-30 p-3 rounded-full flex-shrink-0 ml-3">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- Pedidos recientes -->
+<section class="card bg-base-100 col-span-12 shadow-xs overflow-hidden rounded-xl">
+  <div class="card-body">
+    <h2 class="card-title mb-4">Pedidos recientes</h2>
+
+    {% if recent_orders %}
+      <div class="overflow-x-auto">
+        <table class="table table-zebra w-full">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Cliente</th>
+              <th>Empresa</th>
+              <th>Fecha</th>
+              <th>Total</th>
+              <th class="text-center">Estado</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in recent_orders %}
+              <tr class="hover:bg-base-200 transition">
+                <td>{{ order.id }}</td>
+                <td>{{ order.quote.contact }}</td>
+                <td>{{ order.quote.organization.name }}</td>
+                <td>{{ order.created_at|date:"d/m/Y H:i" }}</td>
+                <td>${{ order.invoice.total|default:"0.00" }}</td>
+                <td class="text-center">
+                  <span class="px-2 py-1 rounded-full text-white font-semibold
+                    {% if order.status == 'pending' %}bg-yellow-500
+                    {% elif order.status == 'completed' %}bg-green-500
+                    {% else %}bg-gray-400{% endif %}">
+                    {{ order.get_status_display }}
+                  </span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-gray-500 text-sm">No hay pedidos recientes.</p>
+    {% endif %}
+  </div>
+</section>
+
+
+<!-- Sección Integrada: Gráfico y Filtros -->
+<section class="col-span-12 mb-8">
+  <div class="card bg-base-100 shadow-lg rounded-2xl overflow-hidden">
+    <div class="card-body p-6">
+      <!-- Header unificado -->
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+        <div>
+          <h2 class="card-title mb-2">Ventas Mensuales</h2>
+        </div>
+        
+        <!-- En la sección de filtros -->
+<form method="get" class="flex flex-col sm:flex-row gap-3">
+  {% if not is_seller %}
+    <!-- Solo mostrar selector de vendedores para administradores -->
+    <div class="min-w-[160px]">
+      <select name="seller" class="select select-bordered select-sm w-full bg-base-200 text-sm">
+        <option value="">Todos los vendedores</option>
+        {% for s in sellers %}
+          <option value="{{ s.id }}" {% if selected_seller == s.id %}selected{% endif %}>
+            {{ s.first_name }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+  {% else %}
+    <!-- Para vendedores, mostrar solo su nombre -->
+    <div class="min-w-[160px]">
+      <div class="input input-bordered input-sm w-full bg-base-200 text-sm p-3">
+        {{ request.user.full_name }}
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="min-w-[160px]">
+    <select name="organization" class="select select-bordered select-sm w-full bg-base-200 text-sm">
+      <option value="">Todas las empresas</option>
+      {% for org in organizations %}
+        <option value="{{ org.id }}" {% if selected_organization == org.id %}selected{% endif %}>
+          {{ org.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <!-- Nuevo filtro de empresa cliente -->
+  <div class="min-w-[160px]">
+    <select name="company" class="select select-bordered select-sm w-full bg-base-200 text-sm">
+      <option value="">Todas las empresas cliente</option>
+      {% for company in companies %}
+        <option value="{{ company.id }}" {% if selected_company == company.id %}selected{% endif %}>
+          {{ company.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <button type="submit" class="btn btn-primary btn-sm min-w-[100px]">
+    <i class="bi bi-funnel mr-1"></i> Filtrar
+  </button>
+</form>
+      </div>
+
+      <!-- Gráfico minimalista -->
+      <div class="h-80 w-full">
+        <canvas id="monthlyChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Empresas más frecuentes -->
+<section class="card bg-base-100 col-span-12 shadow-xs overflow-hidden rounded-xl">
+  <div class="card-body">
+    <h2 class="card-title mb-4">Empresas más frecuentes</h2>
+
+    {% if top_companies %}
+      <div class="overflow-x-auto">
+        <table class="table table-zebra w-full">
+          <thead>
+            <tr>
+              <th>RFC</th>
+              <th>Empresa</th>
+              <th>Total de Órdenes</th>
+              <th>Total Vendido</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for company in top_companies %}
+              <tr class="hover:bg-base-200 transition">
+                <td>{{ company.tax_id }}</td>
+                <td>{{ company.name }}</td>
+                <td>{{ company.total_orders }}</td>
+                <td>${{ company.total_revenue|floatformat:2 }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-gray-500 text-sm">No hay datos de empresas.</p>
+    {% endif %}
+  </div>
+</section>
+
+<!-- Script del gráfico -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+  const labels = {{ labels|safe }};
+  const data = {{ data|safe }};
+
+  new Chart(document.getElementById('monthlyChart'), {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Órdenes enviadas',
+        data: data,
+        backgroundColor: 'rgba(59, 130, 246, 0.5)',
+        borderColor: 'rgba(37, 99, 235, 1)',
+        borderWidth: 1,
+        borderRadius: 6,
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true, ticks: { stepSize: 1 } }
+      },
+      plugins: {
+        legend: { display: false },
+        title: {
+          display: true,
+          text: `Órdenes enviadas por mes: {{ total_sales }}`
+        }
+      }
+    }
+  });
+</script>
+
+{% endblock %}

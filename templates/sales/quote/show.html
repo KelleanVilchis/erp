@@ -1,0 +1,360 @@
+{% extends 'layout/base.html' %}
+{% load humanize %}
+{% block title %}Cotización{% endblock %}
+
+{% block content %}
+<section class="col-span-12">
+    <div class="breadcrumbs text-sm">
+        <ul>
+            <li><a href="{% url 'main_index' %}">Inicio</a></li>   
+            <li><a href="{% url 'sales:quote-index' %}">Cotización</a></li>
+            <li>Ver Cotización</li>
+        </ul>
+    </div>
+</section>
+
+{% include 'components/message.html' %}
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs p-2">
+    <div class="bg-white overflow-hidden shadow rounded-lg border">
+        <div class="border-t border-gray-200 px-4 py-5 sm:p-0">
+            <dl class="sm:divide-y sm:divide-gray-200">
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Num Cot</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ quote.quote_number }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Contacto</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ quote.contact }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Empresa</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ quote.organization }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Notas</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ quote.notes }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Estatus</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ quote.get_status_display }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Creada por:</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ quote.created_by }} 
+                    </dd>
+                </div>
+                <div class="py-3 sm:py-5 sm:grid sm:grid-cols-3 sm:gap-4 sm:px-6">
+                    <dt class="text-sm font-medium text-gray-500">Fecha de Expiración</dt>
+                    <dd class="mt-1 text-sm text-gray-900 sm:mt-0 sm:col-span-2">
+                        {{ quote.expiration_date }} 
+                    </dd>
+                </div>
+            </dl>
+        </div>
+    </div>
+
+    <div class="my-4 flex flex-wrap gap-2">
+        <a href="{% url 'sales:quote-edit' quote.pk %}" class="btn btn-primary">
+            <i class='bx bxs-edit'></i>
+        </a>
+        <a href="#" class="btn btn-accent" onclick="confirmDeleteQuote('{{ quote.pk }}')">
+            <i class='bx bx-trash text-white'></i>
+        </a>
+        {% if request.user.user_type == 'ADM' or quote.created_by == user %}
+        <a href="#" class="btn btn-warning" onclick="confirmCancelQuote('{{ quote.pk }}')">
+            <i class='bx bx-x'></i> Cancelar
+        </a>
+        {% endif %}
+
+        {% if quote.status == 2 %}
+            <form method="POST" action="{% url "sales:order-create" quote.id %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">
+                    <i class='bx bx-cart'></i> Crear Pedido
+                </button>
+            </form>
+        {% endif %}
+
+    </div>
+
+    <div class="my-4">
+        <a href="{% url 'sales:quote-index' %}" class="btn btn-neutral">Regresar</a>
+    </div>
+</section>
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs xl:col-span-12">
+    <div class="card-body grow-0">
+        <div class="flex justify-between gap-2">
+            <h2 class="card-title">Lista de Articulos de Cotización</h2>
+            <a href="{% url 'sales:quoteitem-pdf' quote.pk %}" target="_blank" class="btn btn-sm">Descargar Cotización PDF</a>
+            {% if request.user.user_type == 'ADM' or quote.created_by == user %}
+            <a href="{% url 'sales:quoteitem-create' quote.pk %}" class="btn btn-sm">Agregar Artículo de Cotización</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="table-zebra table">
+            <thead>
+                <tr>
+                    <th>Acciones</th>
+                    <th class="text-center">Cantidad</th>
+                    <th class="text-center">Nombre</th>
+                    <th>
+                        <div class="flex justify-between w-full">
+                            <span></span>
+                            <span>Precio</span>
+                        </div>
+                    </th>
+                    
+                    <th>
+                        <div class="flex justify-between w-full">
+                            <span></span>
+                            <span>IVA</span>
+                        </div>
+                    </th>
+                    <th class="text-center">Moneda</th>
+                    <th>
+                        <div class="flex justify-between w-full">
+                            <span></span>
+                            <span>Desc</span>
+                        </div>
+                    </th>
+                    <th>
+                        <div class="flex justify-between w-full">
+                            <span></span>
+                            <span>Subtotal</span>
+                        </div>
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for quoteitem in quoteitems %}
+                <tr>
+                    <td class="py-2 px-4 border-b space-y-2 sm:space-y-0">
+                        <a href="{% url 'sales:quoteitem-show' quoteitem.pk %}" class="btn btn-sm btn-success tooltip" data-tip="Ver"><i class='bx bx-search'></i></a>
+                        {% if request.user.user_type == 'ADM' or quote.created_by == user %}
+                        <a href="{% url 'sales:quoteitem-edit' quoteitem.pk %}" class="btn btn-sm btn-primary tooltip" data-tip="Editar"><i class='bx bxs-edit'></i></a>
+                        <a href="#" class="btn btn-sm btn-accent tooltip" data-tip="Eliminar" onclick="confirmDeleteQuoteItem('{{ quoteitem.pk }}')"><i class='bx bx-trash text-white'></i></a>
+                        {% endif %}
+                    </td>
+                    <td class="py-2 px-4 border-b text-center">{{ quoteitem.quantity }}</td>
+                    <td class="py-2 px-4 border-b text-center">{{ quoteitem.product.name }}</td>
+
+                    <!-- Precio Unitario alineado -->
+                    <td class="py-2 px-4 border-b font-mono">
+                        <div class="flex justify-between w-full">
+                            <span></span>
+                            <span>${{ quoteitem.unit_price|floatformat:2|intcomma }}</span>
+                        </div>
+                    </td>
+                    <td class="py-2 px-4 border-b font-mono">
+                        <div class="flex justify-between w-full">
+                            <span></span>
+                            <span>{{ quoteitem.product.iva|floatformat:2|intcomma }}%</span>
+                        </div>
+                    </td>
+                    <td class="py-2 px-4 border-b text-center">{{ quoteitem.product.currency }}</td>
+                    <td class="py-2 px-4 border-b font-mono">
+                        <div class="flex justify-between w-full">
+                            <span></span>
+                            <span>{{ quoteitem.discount|floatformat:2|intcomma }}%</span>
+                        </div>
+                    </td>
+                    <td class="py-2 px-4 border-b font-mono">
+                        <div class="flex justify-between w-full">
+                            <span></span>
+                            <span>${{ quoteitem.subtotal|floatformat:2|intcomma }}</span>
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="card-body">
+            <div class="flex justify-center">
+                <div class="join">
+                    {% if quoteitems.has_previous %}
+                        <a href="?page=1" class="join-item btn btn-sm">« Primero</a>
+                        <a href="?page={{ quoteitems.previous_page_number }}" class="join-item btn btn-sm">‹ Anterior</a>
+                    {% endif %}
+
+                    <button class="join-item btn btn-sm btn-disabled">Página {{ quoteitems.number }} de {{ quoteitems.paginator.num_pages }}</button>
+
+                    {% if quoteitems.has_next %}
+                        <a href="?page={{ quoteitems.next_page_number }}" class="join-item btn btn-sm">Siguiente ›</a>
+                        <a href="?page={{ quoteitems.paginator.num_pages }}" class="join-item btn btn-sm">Último »</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+<script>
+function confirmCancelQuote(quoteId) {
+    Swal.fire({
+        title: "¿Deseas hacer una copia?",
+        text: "Antes de cancelar, puedes guardar una copia de esta cotización.",
+        icon: "question",
+        showDenyButton: true,
+        showCancelButton: true,
+        confirmButtonText: "Sí, hacer copia",
+        denyButtonText: "No, solo cancelar",
+        cancelButtonText: "Cancelar"
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch("{% url 'sales:quote-duplicate' 0 %}".replace('0', quoteId), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(async response => {
+                if (response.ok) {
+                    Swal.fire("Duplicado", "El articulo de cotización ha sido duplicado.", "success")
+                        .then(() => location.reload());
+                } else {
+                    const errorData = await response.json();
+                    const errorMsg = errorData.detail || errorData.error || "No se pudo duplicar la cotización.";
+                    Swal.fire("Error", errorMsg, "error");
+                }
+            })
+            .catch(() => {
+                Swal.fire("Error", "Ocurrió un error al intentar duplicar la cotización.", "error");
+            });
+        } else if (result.isDenied) {
+            // Segunda confirmación para cancelar
+            Swal.fire({
+                title: "¿Estás seguro?",
+                text: "La cotización será cancelada permanentemente.",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#f59e0b",
+                cancelButtonColor: "#d33",
+                cancelButtonText: "No",
+                confirmButtonText: "Sí, cancelar"
+            }).then((result2) => {
+                if (result2.isConfirmed) {
+                    fetch("{% url 'sales:quote-cancelled' 0 %}".replace('0', quoteId), {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': '{{ csrf_token }}',
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(async response => {
+                        if (response.ok) {
+                            Swal.fire("Cancelada", "La cotización ha sido cancelada.", "success")
+                                .then(() => location.reload());
+                        } else {
+                            const errorData = await response.json();
+                            const errorMsg = errorData.detail || errorData.error || "No se pudo cancelar la cotización.";
+                            Swal.fire("Error", errorMsg, "error");
+                        }
+                    })
+                    .catch(() => {
+                        Swal.fire("Error", "Ocurrió un error al intentar cancelar la cotización.", "error");
+                    });
+                }
+            });
+        }
+    });
+}
+</script>
+
+
+
+
+<script>
+function confirmDeleteQuote(quoteId) {
+    Swal.fire({
+        title: "Eliminar cotizacion",
+        text: "No puede deshacer esta acción. ¿Está seguro de eliminar esta cotizacion?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        cancelButtonText: "No",
+        confirmButtonText: "Sí",
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch("{% url 'sales:quote-delete' 0 %}".replace('0', quoteId), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(async response => {
+                if (response.ok) {
+                    Swal.fire("Eliminado", "La cotizacion ha sido eliminada.", "success")
+                        .then(() => window.location.href = "{% url 'sales:quote-index' %}");
+                } else {
+                    const errorData = await response.json();
+                    const errorMsg = errorData.detail || errorData.error || "No se pudo eliminar la cotizacion.";
+                    Swal.fire("Error", errorMsg, "error");
+                }
+            })
+            .catch(() => {
+                Swal.fire("Error", "Ocurrió un error al intentar eliminar la cotizacion.", "error");
+            });
+        }
+    });
+}
+</script>
+<script>
+function confirmDeleteQuoteItem(quoteItemId) {
+    Swal.fire({
+        title: "Eliminar articulo de cotización",
+        text: "No puede deshacer esta acción. ¿Está seguro de eliminar este articulo de cotización?",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#3085d6",
+        cancelButtonColor: "#d33",
+        cancelButtonText: "No",
+        confirmButtonText: "Sí",
+    }).then((result) => {
+        if (result.isConfirmed) {
+            fetch("{% url 'sales:quoteitem-delete' 0 %}".replace('0', quoteItemId), {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': '{{ csrf_token }}',
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(async response => {
+                if (response.ok) {
+                    Swal.fire("Eliminado", "El articulo de cotización ha sido eliminado.", "success")
+                        .then(() => location.reload());
+                } else {
+                    const errorData = await response.json();
+                    const errorMsg = errorData.detail || errorData.error || "No se pudo eliminar el artículo de cotización.";
+                    Swal.fire("Error", errorMsg, "error");
+                }
+            })
+            .catch(() => {
+                Swal.fire("Error", "Ocurrió un error al intentar eliminar el articulo de cotización.", "error");
+            });
+        }
+    });
+}
+</script>
+
+
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends 'layout/base.html' %}
+
+{% block title %}Empresas{% endblock %}
+
+{% block content %}
+
+<section class="col-span-12">
+<div class="breadcrumbs text-sm">
+    <ul>
+        <li><a href="{% url 'main_index' %}">Inicio</a></li>
+        <li><a href="{% url 'crm:organization-index' %}">Empresas</a></li>        
+    </ul>
+</div>
+</section>
+
+{% include 'components/message.html' %}
+
+<section class="card bg-base-100 col-span-12 overflow-hidden shadow-xs xl:col-span-12">
+    <div class="card-body grow-0">
+        <div class="flex justify-between gap-2">
+            <h2 class="card-title">
+                Mis empresas
+            </h2>            
+            {% if request.user.user_type == 'ADM' %}
+            <a href="{% url 'crm:organization-create' %}" class="btn btn-sm">Agregar empresa</a>
+            {% endif %}
+        </div>
+    </div>
+    <div class="overflow-x-auto">
+        <table class="table-zebra table">
+            <thead>
+                <tr>                
+                    <th>Acciones</th>
+                    <th>Nombre</th>
+                    <th>RFC</th>                    
+                </tr>
+            </thead>
+            <tbody>
+                {% for organization in organizations %}
+                <tr>
+                    <td class="py-2 px-4 border-b space-y-2 sm:space-y-0">                        
+                        {% if request.user.user_type == 'ADM' %}
+                        <a href="{% url 'crm:organization-select' organization.pk %}" class="btn btn-sm btn-primary tooltip tooltip-right" data-tip="Seleccionar"><i class='bx bx-check-circle' ></i></a>
+                        {% endif %}
+                        <a href="{% url 'crm:organization-show' organization.pk %}" class="btn btn-sm btn-success tooltip" data-tip="Ver"><i class='bx bx-search'></i></a>
+                        {% if request.user.user_type == 'ADM' %}
+                        <a href="{% url 'crm:organization-edit' organization.pk %}" class="btn btn-sm btn-primary tooltip" data-tip="Editar"><i class='bx bxs-edit' ></i></a>                        
+                        <a href="#" class="btn btn-sm btn-accent tooltip" data-tip="Eliminar" onclick="confirmDelete('{{organization.pk}}')"><i class='bx bx-trash text-white'></i></a>
+                        {% endif %}
+                    </td>                
+                    <td class="py-2 px-4 border-b">{{organization.name}}</td>
+                    <td class="py-2 px-4 border-b">{{organization.tax_id|default:""}}</td>                                  
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="card-body">
+            <div class="flex justify-center">
+                <div class="join">
+                    {% if organizations.has_previous %}
+                        <a href="?page=1" class="join-item btn btn-sm">« Primero</a>
+                        <a href="?page={{ organizations.previous_page_number }}" class="join-item btn btn-sm">‹ Anterior</a>
+                    {% endif %}
+
+                    <button class="join-item btn btn-sm btn-disabled">Página {{ organizations.number }} de {{ organizations.paginator.num_pages }}</button>
+
+                    {% if organizations.has_next %}
+                        <a href="?page={{ organizations.next_page_number }}" class="join-item btn btn-sm">Siguiente ›</a>
+                        <a href="?page={{ organizations.paginator.num_pages }}" class="join-item btn btn-sm">Último »</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function confirmDelete(accountId) {
+        Swal.fire({
+            title: "Eliminar empresa",
+            text: "No puede deshacer esta acción. ¿Está seguro de eliminar esta empresa?",
+            icon: "warning",
+            showCancelButton: true,
+            confirmButtonColor: "#3085d6", // Blue color for the 'Yes' button
+            cancelButtonColor: "#d33", // Red color for the 'Cancel' button
+            cancelButtonText: "No", // Text on the cancel button
+            confirmButtonText: "Sí", // Text on the confirm button
+        }).then((result) => {
+            if (result.isConfirmed) {
+            // If the user confirms, submit the form programmatically                
+                fetch("{% url 'crm:organization-delete' 0 %}".replace('0', accountId), {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(async response => {
+                    if (response.ok) {
+                        Swal.fire("Eliminado", "La empresa ha sido eliminada.", "success")
+                            .then(() => location.reload());
+                    } else {
+                        // Intentar leer el mensaje de error devuelto por el backend
+                        const errorData = await response.json();
+                        const errorMsg = errorData.detail || errorData.error || "No se pudo eliminar la empresa.";
+                        Swal.fire("Error", errorMsg, "error");
+                    }
+                })
+                .catch(error => {
+                    Swal.fire("Error", "Ocurrió un error al intentar eliminar la empresa.", "error");
+                    //console.error("Error en la solicitud:", error);
+                });
+            }
+        });        
+    }
+</script>
+
+{% endblock%}

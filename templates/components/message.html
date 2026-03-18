@@ -1,0 +1,15 @@
+{% if messages %}
+    {% for message in messages %}        
+    <script>
+        Swal.fire({
+            icon: '{{ message.tags }}',  // Use the message tags as SweetAlert.js icons
+            title: '{{ message.tags|capfirst }}',  // Capitalize the first letter of the tag
+            text: '{{ message }}',
+            timer: 3000,  // Automatically close after 3 seconds
+            showConfirmButton: false,  // Do not show a confirmation button
+            position: 'center',  // Show notifications at the top-end
+            // Add more options as needed
+        });
+    </script>           
+    {% endfor %}    
+{% endif %}
